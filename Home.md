@@ -200,3 +200,31 @@ FSStatusInfo fsStatus = printer.fsReadStatus();
 if(fsStatus.getDocType().getValue() == FSDocType.FS_DOCTYPE_CORRECTION_RECEIPT)
     printer.fsCancelDocument(); // отменяем
 ```
+
+### Как напечатать дубликат чека
+Для печати дубликата чека есть несколько способов:
+1. Печать дубликата последнего только чека `void printDuplicateReceipt()`
+2. Использовать СКЛ.
+Для ее включения в jpos.xml должно стоять `<prop name="textReportEnabled" type="String" value="1"/>`
+```
+/**
+ * Печать СКЛ за текущую смену
+ */
+public void printJournalCurrentDay() 
+
+/**
+ * Печать СКЛ за указанную смену
+ */
+public void printJournalDayNumber(int dayNumber)
+
+/**
+ * Печать документа из СКЛ с указанным номером
+ */
+public void printJournalDocNumber(int docNumber)
+
+/**
+ * Печать документа из СКЛ с указанным номером
+ */
+public void printJournalDocRange(int docNumber1, int docNumber2)
+```
+3. Чтение из ФН документов в виде TLV-структуры `DocumentTLV fsReadDocumentTLV(int documentNumber)`. В этом случае разбор TLV и печать чека полностью ложится на клиента.
