@@ -255,3 +255,40 @@ public void printJournalDocNumber(int docNumber)
 public void printJournalDocRange(int docNumber1, int docNumber2)
 ```
 3. Чтение из ФН документов в виде TLV-структуры `DocumentTLV fsReadDocumentTLV(int documentNumber)`. В этом случае разбор TLV и печать чека полностью ложится на клиента.
+
+### Как выполнить запрос на регистрацию и перерегистрацию ККТ?
+
+```Java
+ /**
+ * Начать отчет о регистрации
+ * @param reportType
+ * Тип отчета:
+ *  00 – Отчет о регистрации КТТ
+ *  01 – Отчет  об  изменении параметров регистрации ККТ, в связи с заменой ФН
+ *  02 – Отчет  об  изменении параметров регистрации ККТ без замены ФН
+ */
+public void fsStartFiscalization(int reportType)
+
+/**
+ * Сформировать отчёт о регистрации
+ * @param inn ИНН
+ * @param rnm Регистрационный номер ККТ
+ * @param taxSystemCode Код системы налогообложения
+ * @param operationMode Режим работы
+ */
+public void fsFiscalization(String inn, String rnm, int taxSystemCode, int operationMode)
+
+/**
+ * Сформировать отчёт о перерегистрации 
+ * @param inn ИНН
+ * @param rnm Регистрационный номер ККТ
+ * @param taxSystemCode Код системы налогообложения
+ * @param operationMode Режим работы
+ * @param reasonCode Код причины перерегистрации
+ */
+public void fsReFiscalization(String inn, String rnm, int taxSystemCode, int operationMode, int reasonCode)
+```
+
+Первый метод открывает в ФН документ указанного типа.
+После этого можно записать необходимые для регистрации/перерегистрации тэги. Часть тэгов необходимых для регистрации/перерегистрации задается в таблице фискального накопителя.
+Далее если указан тип отчета 0 или 1, то вызывается метод `fsFiscalization`, если 2 - `fsReFiscalization`.
