@@ -25,9 +25,6 @@ printer.setDeviceEnabled(true);
 Смена закрывается печатью Z-отчета: `printer.printZReport()`.
 X-отчет: `printer.printXReport()`.
 
-### Как закрыть смену
-
-
 ### Как напечатать чек прихода/расхода и их возвратов
 
 ```Java
@@ -322,3 +319,21 @@ public void fsReFiscalization(String inn, String rnm, int taxSystemCode, int ope
 Первый метод открывает в ФН документ указанного типа.
 После этого можно записать необходимые для регистрации/перерегистрации тэги. Часть тэгов необходимых для регистрации/перерегистрации задается в таблице фискального накопителя.
 Далее если указан тип отчета 0 или 1, то вызывается метод `fsFiscalization`, если 2 - `fsReFiscalization`.
+
+### Как произвести внесение/выплату наличных
+Внесение
+```Java
+printer.setFiscalReceiptType(FPTR_RT_CASH_IN);
+printer.beginFiscalReceipt(false);
+printer.printRecCash(sum);
+printer.printRecTotal(sum, sum, "0");
+printer.endFiscalReceipt(false);
+```
+Выплата
+```Java
+printer.setFiscalReceiptType(FPTR_RT_CASH_OUT);
+printer.beginFiscalReceipt(false);
+printer.printRecCash(sum);
+printer.printRecTotal(sum, sum, "0");
+printer.endFiscalReceipt(false);
+```
