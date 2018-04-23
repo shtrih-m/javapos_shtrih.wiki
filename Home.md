@@ -81,3 +81,6 @@ printer.printRecCash(sum);
 printer.printRecTotal(sum, sum, "0");
 printer.endFiscalReceipt(false);
 ```
+### Как настроить логирование на Android
+Драйвер логирует свои действия опираясь на [slf4j](https://www.slf4j.org/), в виду этого приложение использующее драйвер может настроить вывод логов в необходимое место используя любую совместимую библиотеку для логирования.
+Пример конфигурации логирования в файл и logcat с использованием [logback-android](https://tony19.github.io/logback-android/index.html) можно найти [здесь](https://github.com/shtrih-m/javapos_shtrih/blob/master/Source/android/tinyJavaPosTester/src/com/shtrih/tinyjavapostester/LogbackConfig.java).
