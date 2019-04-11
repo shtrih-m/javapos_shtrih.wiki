@@ -87,3 +87,38 @@ printer.endFiscalReceipt(false);
 ### Как настроить логирование на Android
 Драйвер логирует свои действия опираясь на [slf4j](https://www.slf4j.org/), в виду этого приложение использующее драйвер может настроить вывод логов в необходимое место используя любую совместимую библиотеку для логирования.
 Пример конфигурации логирования в файл и logcat с использованием [logback-android](https://tony19.github.io/logback-android/index.html) можно найти [здесь](https://github.com/shtrih-m/javapos_shtrih/blob/master/Source/android/tinyJavaPosTester/src/com/shtrih/tinyjavapostester/LogbackConfig.java).
+
+### Как узнать время открытия смены
+Простого способа сделать это не существует, но используя специальные приемы его можно вычитать из ФН.
+```Java
+// 1. Читаем статус ФН и берем оттуда номер текущего документа
+long currentDocumentNumber = printer.fsReadStatus().getDocNumber();
+
+// 2. Читаем статус смены
+
+// нет нормального метода для запроса статуса смены, поэтому так
+FSReadDayParameters dayParameters = new FSReadDayParameters();
+dayParameters.setSysPassword(printer.getSysPassword());
+printer.fsReadDayParameters(dayParameters);
+
+// если смена закрыта завершаем выполнение
+if(dayParameters.getDayStatus() == 0) // смена закрыта
+    return;
+
+// если смена открыта, то берем оттуда количество документов в смене
+long documentsInShift = dayParameters.getReceiptNumber();
+
+// 3. Вычитаем из текущего номера количество документов в смене, получаем номер документа открытия
+long shiftOpenDocumentNumber = currentDocumentNumber - documentsInShift;
+
+// 4. Ищем в ФН документ(не читаем ТЛВ, это отдельный метод) по вышеполучнному номеру, в нем есть дата
+FSDocumentInfo openShiftDocument = printer.fsFindDocument(shiftOpenDocumentNumber);
+
+if(openShiftDocument.getDocumentType() != FSDocType.FS_DOCTYPE_DAYOPEN)
+{
+    // Что-то пошло не так и найденные документ не открытие смены, такого быть не должно
+    return;
+}
+
+FSDateTime shiftOpenDate = openShiftDocument.getDateTime();
+```
